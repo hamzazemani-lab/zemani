@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Zemani Zone 🎮</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --neon-pink: #ff2d78;
+      --neon-cyan: #00f5ff;
+      --neon-yellow: #ffe600;
+      --neon-green: #39ff14;
+      --bg: #0a0010;
+      --card: #130026;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      font-family: 'Nunito', sans-serif;
+      color: #fff;
+      min-height: 100vh;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* Custom cursor */
+    #cursor {
+      width: 24px; height: 24px;
+      border: 2px solid var(--neon-cyan);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s, border-color 0.2s;
+      z-index: 9999;
+      mix-blend-mode: exclusion;
+    }
+    #cursor-dot {
+      width: 6px; height: 6px;
+      background: var(--neon-pink);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      z-index: 9999;
+    }
+
+    /* Stars background */
+    .stars {
+      position: fixed;
+      width: 100%; height: 100%;
+      top: 0; left: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .star {
+      position: absolute;
+      background: #fff;
+      border-radius: 50%;
+      animation: twinkle var(--d, 3s) infinite alternate;
+    }
+    @keyframes twinkle {
+      from { opacity: 0.1; transform: scale(0.8); }
+      to   { opacity: 1;   transform: scale(1.3); }
+    }
+
+    /* Scanlines */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg, transparent, transparent 2px,
+        rgba(0,0,0,0.08) 2px, rgba(0,0,0,0.08) 4px
+      );
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    /* Layout */
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 40px 20px 80px;
+      text-align: center;
+    }
+
+    /* Header */
+    .header {
+      margin-bottom: 50px;
+    }
+    .tagline {
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(8px, 2vw, 12px);
+      color: var(--neon-green);
+      letter-spacing: 3px;
+      margin-bottom: 18px;
+      animation: blink 1.4s step-end infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    .title {
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(28px, 7vw, 58px);
+      line-height: 1.3;
+      background: linear-gradient(90deg, var(--neon-pink), var(--neon-cyan), var(--neon-yellow), var(--neon-pink));
+      background-size: 300%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: gradient-shift 4s linear infinite, float 3s ease-in-out infinite;
+      text-shadow: none;
+      filter: drop-shadow(0 0 20px rgba(255,45,120,0.6));
+    }
+    @keyframes gradient-shift { to { background-position: 300% center; } }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-8px); }
+    }
+
+    .subtitle {
+      margin-top: 18px;
+      font-size: 18px;
+      color: rgba(255,255,255,0.55);
+    }
+
+    /* Score bar */
+    .score-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--neon-cyan);
+      border-radius: 50px;
+      padding: 8px 24px;
+      margin: 24px 0 40px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 12px;
+      color: var(--neon-yellow);
+      box-shadow: 0 0 20px rgba(0,245,255,0.2);
+    }
+    .score-val { color: var(--neon-cyan); font-size: 16px; }
+
+    /* Big button */
+    .btn-big {
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(10px, 2.5vw, 15px);
+      padding: 22px 40px;
+      background: transparent;
+      border: 3px solid var(--neon-pink);
+      color: var(--neon-pink);
+      border-radius: 6px;
+      cursor: none;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.1s, box-shadow 0.2s;
+      box-shadow: 0 0 20px rgba(255,45,120,0.3), inset 0 0 20px rgba(255,45,120,0.05);
+      letter-spacing: 1px;
+      margin-bottom: 16px;
+    }
+    .btn-big::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--neon-pink);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.3s;
+      z-index: -1;
+    }
+    .btn-big:hover { color: #fff; transform: scale(1.04); box-shadow: 0 0 40px rgba(255,45,120,0.6); }
+    .btn-big:hover::before { transform: scaleX(1); }
+    .btn-big:active { transform: scale(0.95); }
+
+    /* Message box */
+    .msg-box {
+      min-height: 80px;
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      padding: 20px 28px;
+      margin: 20px 0 40px;
+      font-size: 18px;
+      line-height: 1.6;
+      color: #fff;
+      position: relative;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .msg-box.pop {
+      animation: pop 0.35s cubic-bezier(0.34,1.6,0.64,1);
+    }
+    @keyframes pop {
+      0%   { transform: scale(0.85); opacity: 0; }
+      100% { transform: scale(1);    opacity: 1; }
+    }
+
+    /* Grid cards */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+      margin-top: 40px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      padding: 28px 20px;
+      transition: transform 0.25s, box-shadow 0.25s;
+      cursor: none;
+    }
+    .card:hover {
+      transform: translateY(-6px) rotate(-1deg);
+      box-shadow: 0 12px 40px rgba(0,245,255,0.15);
+    }
+    .card .icon { font-size: 40px; margin-bottom: 12px; display: block; }
+    .card h3 { font-size: 15px; font-weight: 900; margin-bottom: 8px; color: var(--neon-cyan); }
+    .card p  { font-size: 13px; color: rgba(255,255,255,0.5); line-height: 1.5; }
+
+    /* Duck */
+    #duck {
+      position: fixed;
+      font-size: 36px;
+      pointer-events: none;
+      z-index: 9998;
+      transition: left 0.15s, top 0.15s;
+      transform: translate(-50%, -50%);
+      user-select: none;
+    }
+
+    /* Particles */
+    .particle {
+      position: fixed;
+      pointer-events: none;
+      font-size: 20px;
+      animation: fly-up 1s forwards;
+      z-index: 200;
+    }
+    @keyframes fly-up {
+      0%   { transform: translateY(0) scale(1);   opacity: 1; }
+      100% { transform: translateY(-120px) scale(0); opacity: 0; }
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 60px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 9px;
+      color: rgba(255,255,255,0.2);
+      letter-spacing: 2px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+<div id="cursor"></div>
+<div id="cursor-dot"></div>
+<div id="duck">🦆</div>
+
+<div class="container">
+  <div class="header">
+    <div class="tagline">▶ INSERT COIN TO CONTINUE ◀</div>
+    <h1 class="title">ZEMANI<br>ZONE</h1>
+    <p class="subtitle">Das lustigste Repo im ganzen Internet. Wahrscheinlich.</p>
+  </div>
+
+  <div class="score-bar">
+    🕹️ CLICKS: <span class="score-val" id="score">0</span>
+  </div>
+
+  <button class="btn-big" id="mainBtn" onclick="doTheThing()">
+    🎰 DRÜCK MICH!
+  </button>
+
+  <div class="msg-box" id="msgBox">
+    ← Drück den Knopf und schau, was passiert 👀
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <span class="icon">🔬</span>
+      <h3>Wissenschaft</h3>
+      <p>Hier wird intensiv geforscht. Hauptsächlich was zum Mittagessen.</p>
+    </div>
+    <div class="card">
+      <span class="icon">🚀</span>
+      <h3>Innovation</h3>
+      <p>Bahnbrechende Ideen entstehen hier. Die meisten um 2 Uhr nachts.</p>
+    </div>
+    <div class="card">
+      <span class="icon">🦆</span>
+      <h3>Die Ente</h3>
+      <p>Folgt deinem Cursor. Warum? Weil sie kann. Ruf sie mit Klicks an.</p>
+    </div>
+  </div>
+
+  <footer>© ZEMANI CORP. — ALLE RECHTE VORBEHALTEN. ODER SO.</footer>
+</div>
+
+<script>
+  // Stars
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 120; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2.5 + 0.5;
+    s.style.cssText = `width:${size}px;height:${size}px;top:${Math.random()*100}%;left:${Math.random()*100}%;--d:${(Math.random()*4+1).toFixed(1)}s;animation-delay:-${(Math.random()*5).toFixed(1)}s`;
+    starsEl.appendChild(s);
+  }
+
+  // Cursor
+  const cursor = document.getElementById('cursor');
+  const dot    = document.getElementById('cursor-dot');
+  const duck   = document.getElementById('duck');
+  let mx = 200, my = 200;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx + 'px';
+    cursor.style.top  = my + 'px';
+    dot.style.left    = mx + 'px';
+    dot.style.top     = my + 'px';
+  });
+
+  // Duck follows cursor with lag
+  let dx = 200, dy = 200;
+  function moveDuck() {
+    dx += (mx - dx) * 0.06;
+    dy += (my - dy) * 0.06;
+    const goingLeft = mx < dx;
+    duck.style.left = dx + 'px';
+    duck.style.top  = dy + 'px';
+    duck.style.transform = `translate(-50%,-50%) scaleX(${goingLeft ? -1 : 1})`;
+    requestAnimationFrame(moveDuck);
+  }
+  moveDuck();
+
+  // Messages
+  const msgs = [
+    "🦆 Quaaaack! Die Ente ist begeistert.",
+    "🍕 ERROR: Pizza nicht gefunden. Bitte neu laden.",
+    "🧠 Laden... 0%... 0%... 0%... 1% Geschafft!",
+    "☕ Kaffee-Level: KRITISCH. Sofort handeln.",
+    "🎸 Du rockst! Zumindest laut dieser Website.",
+    "👾 Alien-Kontakt hergestellt. Angebot: Tauschen gegen Chips.",
+    "🌮 Das Universum flüstert: 'Iss Tacos.'",
+    "🦄 Einhorn gesichtet. Leider ohne Beweis.",
+    "📡 Signal zu Oma übertragen. Kein Empfang.",
+    "🎩 Zaubertrick fehlgeschlagen. Kaninchen flüchtet.",
+    "🍌 Banane ist kein gültiges Zahlungsmittel. Noch nicht.",
+    "🤖 KI sagt: Du bist cool. Und ich lüge nie. Manchmal.",
+    "🌍 Die Erde dreht sich. Du auch. Wir drehen uns alle.",
+    "🐧 Pinguin tippt schneller als du. Tut mir leid.",
+    "⚡ Zu schnell! Bitte warte... nein, warte nicht.",
+    "🎲 Würfel gefallen: 7. Auf einem normalen Würfel. Seltsam.",
+    "🌵 Kaktus sagt nichts. Er ist Kaktus.",
+    "🛸 UFO gelandet. Fragt nach WLAN-Passwort.",
+    "🎭 Dramatische Pause... ... ... OK weiter.",
+    "🦊 Fuchs hat nichts damit zu tun. Trotzdem erwähnt."
+  ];
+
+  let score = 0;
+  let msgIdx = -1;
+
+  function doTheThing() {
+    score++;
+    document.getElementById('score').textContent = score;
+
+    // Pick new message
+    let next;
+    do { next = Math.floor(Math.random() * msgs.length); } while (next === msgIdx);
+    msgIdx = next;
+
+    const box = document.getElementById('msgBox');
+    box.classList.remove('pop');
+    void box.offsetWidth;
+    box.textContent = msgs[msgIdx];
+    box.classList.add('pop');
+
+    // Spawn particles
+    for (let i = 0; i < 5; i++) {
+      const emojis = ['✨','🎉','⭐','💥','🎊','🌟','💫'];
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      p.style.left = (Math.random() * window.innerWidth) + 'px';
+      p.style.top  = (Math.random() * window.innerHeight * 0.8 + window.innerHeight * 0.1) + 'px';
+      p.style.animationDelay = (Math.random() * 0.3) + 's';
+      document.body.appendChild(p);
+      setTimeout(() => p.remove(), 1200);
+    }
+
+    // Easter egg at 10
+    if (score === 10) {
+      box.textContent = "🏆 10 Klicks! Du hast... absolut nichts gewonnen. Respekt.";
+    }
+    if (score === 50) {
+      box.textContent = "🎖️ 50 KLICKS!! Wir müssen reden. Bitte geh raus. Bitte.";
+    }
+    if (score === 100) {
+      box.textContent = "💀 100 Klicks. Du bist offiziell der/die Verrückteste hier. Ehrenplatz im Zemani-Universum!";
+    }
+  }
+</script>
+</body>
+</html>
